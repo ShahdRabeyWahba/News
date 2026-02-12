@@ -1,0 +1,20 @@
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/images/news_logo.png
+  branding: "assets/images/news_brading light.png"
+  
+  color_dark: "#171717"
+  image_dark: assets/images/news_logo light.png
+  branding_dark: assets/images/news_branding.png
+
+  android_12:
+    color: "#FFFFFF"
+    image: assets/images/news_logo.png
+    branding: "assets/images/news_brading light.png"
+    color_dark: "#171717"
+    image_dark: assets/images/news_logo light.png
+    branding_dark: assets/images/news_branding.png
+
+  android: true
+  ios: true
+  web: false
