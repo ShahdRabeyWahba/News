@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:news/api/api_constants.dart';
 import 'package:news/model/news_response.dart';
@@ -7,7 +6,7 @@ import 'package:news/model/source_response.dart';
 class DioManager {
   static final Dio dio = Dio();
 
-  static var categoryId;
+  static String? categoryId;
 
 
  static Future<SourceResponse> getSources({required String categoryId})async {
