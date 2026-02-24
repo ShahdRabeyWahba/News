@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:news/api/api_manager.dart';
 import 'package:news/model/news_response.dart';
@@ -15,6 +17,15 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   String query = '';
   final TextEditingController controller = TextEditingController();
+  Timer? _debounce;
+  Future<NewsResponse>? _searchFuture;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,13 +52,21 @@ class _SearchScreenState extends State<SearchScreen> {
           child: TextField(
             controller: controller,
             onChanged: (value) {
-              setState(() {
-                query = value;
+              if (_debounce?.isActive ?? false) _debounce?.cancel();
+              _debounce = Timer(const Duration(milliseconds: 500), () {
+                if (mounted) {
+                  setState(() {
+                    query = value;
+                    if (query.isNotEmpty) {
+                      _searchFuture = ApiManager.getSearchNews(query);
+                    }
+                  });
+                }
               });
             },
             style: TextStyle(color: isDarkMode ? Colors.white : Colors.black),
             decoration: InputDecoration(
-              hintText: 'Search...',
+              hintText: "search".tr(),
               hintStyle: const TextStyle(color: Colors.grey),
               prefixIcon: Icon(Icons.search, color: isDarkMode ? Colors.white70 : Colors.black54),
               suffixIcon: IconButton(
@@ -68,22 +87,22 @@ class _SearchScreenState extends State<SearchScreen> {
       body: query.isEmpty 
           ? Center(
               child: Text(
-                'Search for news...',
+                "search_hint".tr(),
                 style: TextStyle(color: isDarkMode ? Colors.white60 : Colors.black45),
               ),
             )
           : FutureBuilder<NewsResponse>(
-              future: ApiManager.getSearchNews(query),
+              future: _searchFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
                 } else if (snapshot.hasError) {
-                  return Center(child: Text('Error: ${snapshot.error}'));
+                  return Center(child: Text("${"error".tr()}: ${snapshot.error}"));
                 }
                 
                 var newsList = snapshot.data?.articles ?? [];
                 if (newsList.isEmpty) {
-                  return const Center(child: Text('No results found'));
+                  return Center(child: Text("no_results".tr()));
                 }
 
                 return ListView.builder(
@@ -173,9 +192,9 @@ class _SearchScreenState extends State<SearchScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  'View Full Article',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                child: Text(
+                  "view_full_article".tr(),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
             ],

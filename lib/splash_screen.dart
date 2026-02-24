@@ -20,6 +20,8 @@ class _SplashScreenState extends State<SplashScreen> {
     initialization();
   }
 
+  // Removed precache to investigate OOM
+  /*
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -28,6 +30,7 @@ class _SplashScreenState extends State<SplashScreen> {
     precacheImage(const AssetImage(AppAssets.newsBranding), context);
     precacheImage(const AssetImage(AppAssets.newsBrandingLight), context);
   }
+  */
 
   void initialization() async {
     // Increase initial delay to ensure the first frame is fully rendered behind the native splash

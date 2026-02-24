@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import 'package:news/fragments/categories_fragment.dart';
@@ -8,7 +9,6 @@ import 'package:news/model/news_response.dart';
 import 'package:news/utils/app_colors.dart';
 import 'package:news/utils/app_styles.dart';
 import 'package:news/widgets/home_drawer.dart';
-import 'package:news/l10n/app_localizations.dart';
 import 'package:news/utils/app_routes.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -30,9 +30,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    var locale = AppLocalizations.of(context)!;
     bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    bool isShowingDetails = selectedFragment is NewsDetailsFragment;
 
     return Scaffold(
       backgroundColor: isDarkMode ? AppColors.blackColor : Colors.white,
@@ -42,69 +40,45 @@ class _HomeScreenState extends State<HomeScreen> {
         elevation: 0,
         centerTitle: true,
         title: Text(
-          title == null ? locale.news_app : getLocalizedTitle(locale, title!), 
+          title == null ? "news_app".tr() : title!.tr(), 
           style: isDarkMode ? AppStyles.medium20White : AppStyles.medium20dark,
         ),
         actions: [
-          if (!isShowingDetails)
-            IconButton(
-              onPressed: () {
-                Navigator.pushNamed(context, AppRoutes.searchRoute);
-              },
-              icon: Icon(Icons.search, color: isDarkMode ? Colors.white : Colors.black, size: 30),
-            )
+          IconButton(
+            onPressed: onSearchClick, 
+            iconSize: 30,
+            icon: const Icon(Icons.search),
+          )
         ],
       ),
-      drawer: HomeDrawer(onHomeClick: onHomeClick),
+      drawer: Drawer(
+        child: HomeDrawer(
+          onMenuItemClick: () {
+            selectedFragment = CategoriesFragment(onCategoryClick: onCategoryClick);
+            title = null;
+            setState(() {});
+            Navigator.pop(context);
+          },
+        ),
+      ),
       body: selectedFragment,
     );
   }
 
-  String getLocalizedTitle(AppLocalizations locale, String key) {
-    switch (key) {
-      case 'general':
-        return locale.general;
-      case 'business':
-        return locale.business;
-      case 'sports':
-        return locale.sports;
-      case 'technology':
-        return locale.technology;
-      case 'entertainment':
-        return locale.entertainment;
-      case 'health':
-        return locale.health;
-      case 'science':
-        return locale.science;
-      default:
-        // If the key is a source name or something not in the standard categories, 
-        // return it as is instead of showing the default "News App" title.
-        return key;
-    }
+  void onSearchClick() {
+    Navigator.pushNamed(context, AppRoutes.searchRoute);
   }
 
   void onCategoryClick(CategoryModel category) {
     selectedFragment = CategoryDetailsFragment(
-      key: UniqueKey(),
       category: category,
-      onArticleClick: onArticleClick,
+      onArticleClick: (article) {
+        selectedFragment = NewsDetailsFragment(article: article);
+        title = article.title;
+        setState(() {});
+      },
     );
     title = category.title;
-    setState(() {});
-  }
-
-  void onArticleClick(Articles article) {
-    selectedFragment = NewsDetailsFragment(article: article);
-    title = article.source?.name ?? '';
-    setState(() {});
-  }
-
-  void onHomeClick() {
-    selectedFragment = CategoriesFragment(
-      key: UniqueKey(),
-      onCategoryClick: onCategoryClick,
-    );
-    title = null;
     setState(() {});
   }
 }

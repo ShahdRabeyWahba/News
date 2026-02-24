@@ -34,4 +34,11 @@ class AppStyles {
     fontWeight: FontWeight.w500,
     color: AppColors.whiteColor,
   );
+  
+  // Added for compatibility with HomeDrawer and Fragments
+  static TextStyle bold24white = medium24white.copyWith(fontWeight: FontWeight.bold);
+  static TextStyle bold24black = medium24dark.copyWith(fontWeight: FontWeight.bold);
+  static TextStyle bold20White = medium20White.copyWith(fontWeight: FontWeight.bold);
+  static TextStyle bold20dark = medium20dark.copyWith(fontWeight: FontWeight.bold);
+  static TextStyle bold24white_inter = bold24white; // Just in case
 }
