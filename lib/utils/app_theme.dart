@@ -23,6 +23,7 @@ class AppTheme {
   );
 
   static final ThemeData darkTheme = ThemeData(
+    brightness: Brightness.dark,
     primaryColor: AppColors.lightBlueColor,
     scaffoldBackgroundColor: AppColors.darkBackgroundColor,
     appBarTheme: AppBarTheme(

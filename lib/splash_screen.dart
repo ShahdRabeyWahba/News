@@ -1,11 +1,16 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:news/utils/app_assets.dart';
 import 'package:news/utils/app_routes.dart';
+import 'package:news/utils/app_colors.dart';
+import 'package:news/providers/app_config_provider.dart';
+import 'package:provider/provider.dart';
 
 class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
   @override
-  _SplashScreenState createState() => _SplashScreenState();
+  State<SplashScreen> createState() => _SplashScreenState();
 }
 
 class _SplashScreenState extends State<SplashScreen> {
@@ -15,34 +20,70 @@ class _SplashScreenState extends State<SplashScreen> {
     initialization();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    precacheImage(const AssetImage(AppAssets.newsLogo), context);
+    precacheImage(const AssetImage(AppAssets.newsLogoLight), context);
+    precacheImage(const AssetImage(AppAssets.newsBranding), context);
+    precacheImage(const AssetImage(AppAssets.newsBrandingLight), context);
+  }
+
   void initialization() async {
-    await Future.delayed(const Duration(seconds: 7));
+    // Increase initial delay to ensure the first frame is fully rendered behind the native splash
+    await Future.delayed(const Duration(seconds: 1));
     FlutterNativeSplash.remove();
+    // Total duration around 6 seconds
+    await Future.delayed(const Duration(seconds: 5));
+    if (!mounted) return;
     Navigator.pushReplacementNamed(context, AppRoutes.homescreenRoute);
   }
 
   @override
   Widget build(BuildContext context) {
-    bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    var provider = Provider.of<AppConfigProvider>(context);
+    bool isDarkMode = provider.appTheme == ThemeMode.dark;
     
+    if (provider.appTheme == ThemeMode.system) {
+      isDarkMode = MediaQuery.of(context).platformBrightness == Brightness.dark;
+    }
+
+    final logoAsset = isDarkMode ? AppAssets.newsLogo : AppAssets.newsLogoLight;
+    final brandingAsset = isDarkMode ? AppAssets.newsBranding : AppAssets.newsBrandingLight;
+    final bgColor = isDarkMode ? AppColors.darkBackgroundColor : Colors.white;
+
     return Scaffold(
-      backgroundColor: isDarkMode ? Color(0xFF171717) : Color(0xFFFFFFFF),
+      backgroundColor: bgColor,
       body: Stack(
         children: [
-          Center(
+          // 1. Center Logo
+          Align(
+            alignment: Alignment.center,
             child: Image.asset(
-              isDarkMode ? 'assets/images/news_logo.png' : 'assets/images/news_logo light.png',
-              width: 200,
+              logoAsset,
+              width: 260,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) => Text(
+                'News App',
+                style: TextStyle(
+                  color: isDarkMode ? Colors.white : Colors.black,
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ),
-          // Branding at the Bottom
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 40.0),
+          // 2. Branding (Logo Name) at the Bottom
+          Positioned(
+            bottom: 60,
+            left: 0,
+            right: 0,
+            child: Center(
               child: Image.asset(
-                isDarkMode ? 'assets/images/news_brading light.png' : 'assets/images/news_branding.png',
-                width: 150,
+                brandingAsset,
+                width: 200,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) => const SizedBox(),
               ),
             ),
           ),
